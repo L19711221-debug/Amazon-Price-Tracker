@@ -1,6 +1,9 @@
 import re
+import os
+import json
 import logging
 import sqlite3
+import requests
 import datetime
 
 HISTORY_DB = 'amazon_data.db'
@@ -212,4 +215,50 @@ def clear_all_items():
     
     except Exception as e:
         logging.error(f"Error clearing items: {e}")
+        return False
+
+def send_wechat(ctx):
+    WE_TOKEN = os.getenv('PUSHPLUS_TOKEN')
+
+    if not WE_TOKEN:
+        logging.error("False: haven't setted up Wechat environment variable")
+        return False
+    
+    url = 'http://www.pushplus.plus/send'
+    title = ctx.split('\n')[0] if '\n' in ctx else "PRICE TRACKER monitoring notification"
+
+    data = {
+        "token": WE_TOKEN,
+        "tytle": title,
+        "content": ctx,
+        "template": "html",
+    }
+
+    data["content"] = ctx.replace("\n", "<br>")
+
+    try:
+        r = requests.post(url, json=data)
+        res = r.json()
+        if res['errcode'] == 200:
+            return True
+        else:
+            logging.error(f"Wechat sent faild: {res}")
+            return False
+    except Exception as e:
+        print(f"Message sent request failed: {e}")
+        return False
+    
+def modify_target_price(real_id, new_target_price):
+    # 直接修改数据库中指定商品的预期价格
+    try:
+        conn = sqlite3.connect("items.db")
+        cursor = conn.cursor()
+
+        cursor.execute("UPDATE items SET target_price = ? WHERE id = ?", (new_target_price, real_id))
+
+        conn.commit()
+        conn.close()
+        return True
+    except Exception as e:
+        logging.error(f"Update target price error: {e}")
         return False

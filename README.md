@@ -104,3 +104,4 @@ python bot.py
 | **Stop_task** | `!stop` | Pause checking task but bot is still online | `!stop` |
 | **Clear_list** | `!clear` | Delete all items in monitoring | `!clear` |
 | **Shutdown_system** | `!shutdown` | Close bot project completely | `!shutdown`|
+| **Change_price** | `!edit-price` | Change the target-price to new target-price | `!edit-price 3125 Nikon-z8` |
